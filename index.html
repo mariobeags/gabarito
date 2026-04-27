@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Gabarito Professional</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            max-height: calc(100vh - 40px);
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #555;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, select, .radio-group {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            background: #f5f5f5;
+            border: none;
+            padding: 8px 12px;
+        }
+
+        .radio-group label {
+            display: inline;
+            font-weight: normal;
+            text-transform: none;
+            margin-left: 5px;
+        }
+
+        .slider-group {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            padding: 0;
+        }
+
+        .slider-value {
+            min-width: 40px;
+            text-align: center;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+
+        .checkbox-group input {
+            width: auto;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            text-transform: none;
+        }
+
+        .preview-area {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .preview-svg {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow-x: auto;
+            margin-top: 15px;
+        }
+
+        .download-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .download-btn {
+            background: #4CAF50;
+            margin-top: 0;
+            font-size: 14px;
+        }
+
+        .status {
+            background: #e8f5e9;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            color: #2e7d32;
+            text-align: center;
+        }
+
+        .questoes-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+
+        .questao-item {
+            background: #f5f5f5;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+        }
+
+        .questao-item label {
+            display: inline-block;
+            margin-right: 15px;
+            font-weight: bold;
+            text-transform: none;
+            font-size: 14px;
+        }
+
+        .alternativas-checkbox {
+            display: inline-flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .alternativas-checkbox label {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: normal;
+            text-transform: none;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .alternativas-checkbox input {
+            width: auto;
+            margin: 0;
+        }
+
+        hr {
+            margin: 20px 0;
+            border: none;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        h3 {
+            margin: 15px 0;
+            color: #555;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Painel de Controles -->
+    <div class="panel">
+        <h1>
+            📝 Gerador de Gabarito Professional
+        </h1>
+
+        <div class="form-group">
+            <label>ID do Exame</label>
+            <input type="text" id="exameId" placeholder="ex: PROVA_2024_001">
+        </div>
+
+        <div class="form-group">
+            <label>Quantidade de Questões</label>
+            <input type="number" id="totalQuestoes" min="1" max="100" value="10">
+        </div>
+
+        <div class="form-group">
+            <label>Alternativas por Questão</label>
+            <div class="radio-group" id="alternativasGroup">
+                <label><input type="radio" name="alternativas" value="4" checked> 4 (A-D)</label>
+                <label><input type="radio" name="alternativas" value="5"> 5 (A-E)</label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Título do Cabeçalho</label>
+            <input type="text" id="titulo" placeholder="Ex: CONCURSO PÚBLICO 2024">
+        </div>
+
+        <div class="form-group">
+            <label>Espaçamento Vertical: <span id="rhValue">40</span>px</label>
+            <div class="slider-group">
+                <input type="range" id="rowHeight" min="40" max="60" step="5" value="40">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Espaçamento Horizontal: <span id="csValue">40</span>px</label>
+            <div class="slider-group">
+                <input type="range" id="colSpacing" min="40" max="80" step="5" value="40">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Margem Externa: <span id="marginValue">0</span>px</label>
+            <div class="slider-group">
+                <input type="range" id="margin" min="0" max="60" step="10" value="0">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Recuo das Letras: <span id="loValue">60</span>px</label>
+            <div class="slider-group">
+                <input type="range" id="labelOffset" min="60" max="100" step="10" value="60">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Cor de Preenchimento</label>
+            <input type="color" id="fillColor" value="#000000">
+        </div>
+
+        <div class="form-group">
+            <label>Fonte</label>
+            <select id="fontFamily">
+                <option value="Arial">Arial</option>
+                <option value="Verdana">Verdana</option>
+                <option value="Helvetica">Helvetica</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Tamanho da Fonte: <span id="fsValue">12</span>px</label>
+            <div class="slider-group">
+                <input type="range" id="fontSize" min="11" max="20" step="1" value="12">
+            </div>
+        </div>
+
+        <div class="checkbox-group">
+            <input type="checkbox" id="zebraEffect" checked>
+            <label>Destacar linhas alternadas (Efeito Zebra)</label>
+        </div>
+
+        <div class="checkbox-group">
+            <input type="checkbox" id="twoColumns">
+            <label>Duas Colunas</label>
+        </div>
+
+        <div class="form-group">
+            <label>Raio do Círculo: <span id="crValue">10</span>px</label>
+            <div class="slider-group">
+                <input type="range" id="circleRadius" min="10" max="20" step="1" value="10">
+            </div>
+        </div>
+
+        <hr>
+
+        <h3>✏️ Respostas (marque as alternativas corretas)</h3>
+        <div id="questoesContainer" class="questoes-list"></div>
+
+        <button id="gerarBtn">🚀 Gerar Todos os Formatos</button>
+        <div id="statusMsg" class="status" style="display: none;"></div>
+    </div>
+
+    <!-- Painel de Visualização e Downloads -->
+    <div class="panel">
+        <h1>👁️ Visualização e Downloads</h1>
+        <div id="preview" class="preview-area">
+            <div id="previewSvg" class="preview-svg"></div>
+        </div>
+        <div id="downloadArea" style="display: none;">
+            <div class="download-buttons">
+                <button id="downloadSvgFill" class="download-btn">📄 SVG Preenchido</button>
+                <button id="downloadSvgBlank" class="download-btn">📄 SVG Vazio</button>
+                <button id="downloadPngFill" class="download-btn">🖼️ PNG Preenchido</button>
+                <button id="downloadPngBlank" class="download-btn">🖼️ PNG Vazio</button>
+                <button id="downloadJpgFill" class="download-btn">📷 JPG Preenchido</button>
+                <button id="downloadJpgBlank" class="download-btn">📷 JPG Vazio</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    class GeradorGabarito {
+        constructor() {
+            this.currentFillSvg = '';
+            this.currentBlankSvg = '';
+            this.prefix = '';
+        }
+
+        gerarSVG(respostas, alternativas, titulo, rowHeight, colSpacing, margin, 
+                 fillColor, zebraEffect, fontFamily, fontSize, labelOffset, 
+                 totalQuestoes, circleRadius, isBlank, twoColumns) {
+            
+            const qtd = parseInt(totalQuestoes);
+            const letras = ['A', 'B', 'C', 'D', 'E'].slice(0, parseInt(alternativas));
+            const numCols = twoColumns ? 2 : 1;
+            const rowsPerCol = Math.ceil(qtd / numCols);
+            
+            const colWidth = labelOffset + ((letras.length - 1) * colSpacing) + 50;
+            const width = (colWidth * numCols) + (margin * 2);
+            const headerSpace = titulo ? 70 : 20;
+            const height = (rowsPerCol * rowHeight) + headerSpace + (margin * 2);
+            
+            let svg = `<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg" style="background: white; font-family: ${fontFamily}, sans-serif;">`;
+            
+            // Título
+            if (titulo) {
+                svg += `<text x="${margin + 20}" y="${margin + 40}" font-size="22" font-weight="bold" fill="#333">${this.escapeXml(titulo)}</text>`;
+            }
+            
+            // Questões
+            for (let i = 0; i < qtd; i++) {
+                const colIdx = twoColumns ? Math.floor(i / rowsPerCol) : 0;
+                const rowInCol = twoColumns ? i % rowsPerCol : i;
+                
+                const xOffset = margin + (colIdx * colWidth);
+                const yRowTop = rowInCol * rowHeight + headerSpace + margin;
+                const yCenter = yRowTop + (rowHeight / 2);
+                
+                // Efeito zebra
+                if (zebraEffect && rowInCol % 2 === 1) {
+                    svg += `<rect x="${xOffset}" y="${yRowTop}" width="${colWidth}" height="${rowHeight}" fill="#f9fafb" />`;
+                }
+                
+                // Número da questão
+                svg += `<text x="${xOffset + 20}" y="${yCenter + (fontSize/2)}" font-size="${fontSize + 2}" font-weight="600" fill="#000000">${(i+1).toString().padStart(2, '0')}:</text>`;
+                
+                // Alternativas
+                const respAlternativas = (!isBlank && respostas && i < respostas.length) ? respostas[i] : [];
+                
+                for (let j = 0; j < letras.length; j++) {
+                    const x = xOffset + labelOffset + (j * colSpacing);
+                    const isSelected = (!isBlank && respAlternativas.includes(letras[j]));
+                    
+                    const circleColor = isSelected ? fillColor : "#ffffff";
+                    const strokeColor = isSelected ? fillColor : "#d1d5db";
+                    
+                    svg += `<circle cx="${x}" cy="${yCenter}" r="${circleRadius}" fill="${circleColor}" stroke="${strokeColor}" stroke-width="1.5" />`;
+                    svg += `<text x="${x}" y="${yCenter + (fontSize/2) - 1}" font-size="${fontSize}" text-anchor="middle" font-weight="bold" fill="#000000">${letras[j]}</text>`;
+                }
+            }
+            
+            svg += "</svg>";
+            return svg;
+        }
+        
+        escapeXml(str) {
+            if (!str) return '';
+            return str.replace(/[<>&]/g, function(m) {
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                if (m === '&') return '&amp;';
+                return m;
+            });
+        }
+        
+        async svgToImage(svgString, format) {
+            return new Promise((resolve, reject) => {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
+                
+                img.onload = () => {
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    ctx.fillStyle = 'white';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0);
+                    
+                    let mimeType = format === 'png' ? 'image/png' : 'image/jpeg';
+                    let quality = format === 'jpg' ? 0.9 : undefined;
+                    const dataUrl = canvas.toDataURL(mimeType, quality);
+                    resolve(dataUrl);
+                };
+                
+                img.onerror = reject;
+                img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString);
+            });
+        }
+        
+        downloadFile(dataUrl, filename) {
+            const link = document.createElement('a');
+            link.download = filename;
+            link.href = dataUrl;
+            link.click();
+        }
+        
+        async gerarTudo(exameId, totalQuestoes, alternativas, titulo, rowHeight, colSpacing, 
+                        margin, fillColor, zebraEffect, twoColumns, fontFamily, fontSize, 
+                        labelOffset, circleRadius, respostas) {
+            
+            this.prefix = exameId ? exameId.replace(/ /g, '_') : 'gabarito';
+            
+            // Gerar SVGs
+            this.currentFillSvg = this.gerarSVG(respostas, alternativas, titulo, rowHeight, 
+                colSpacing, margin, fillColor, zebraEffect, fontFamily, fontSize, 
+                labelOffset, totalQuestoes, circleRadius, false, twoColumns);
+            
+            this.currentBlankSvg = this.gerarSVG([], alternativas, titulo, rowHeight, 
+                colSpacing, margin, fillColor, zebraEffect, fontFamily, fontSize, 
+                labelOffset, totalQuestoes, circleRadius, true, twoColumns);
+            
+            return { fillSvg: this.currentFillSvg, blankSvg: this.currentBlankSvg };
+        }
+        
+        async downloadAllFormats() {
+            // SVGs
+            this.downloadFile('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(this.currentFillSvg), `${this.prefix}_preenchido.svg`);
+            this.downloadFile('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(this.currentBlankSvg), `${this.prefix}_vazio.svg`);
+            
+            // PNGs
+            const pngFill = await this.svgToImage(this.currentFillSvg, 'png');
+            const pngBlank = await this.svgToImage(this.currentBlankSvg, 'png');
+            this.downloadFile(pngFill, `${this.prefix}_preenchido.png`);
+            this.downloadFile(pngBlank, `${this.prefix}_vazio.png`);
+            
+            // JPGs
+            const jpgFill = await this.svgToImage(this.currentFillSvg, 'jpg');
+            const jpgBlank = await this.svgToImage(this.currentBlankSvg, 'jpg');
+            this.downloadFile(jpgFill, `${this.prefix}_preenchido.jpg`);
+            this.downloadFile(jpgBlank, `${this.prefix}_vazio.jpg`);
+            
+            return "✅ Todos os formatos gerados com sucesso!";
+        }
+    }
+    
+    // Inicialização da UI
+    const gerador = new GeradorGabarito();
+    
+    // Elementos DOM
+    const elementos = {
+        exameId: document.getElementById('exameId'),
+        totalQuestoes: document.getElementById('totalQuestoes'),
+        alternativas: document.querySelectorAll('input[name="alternativas"]'),
+        titulo: document.getElementById('titulo'),
+        rowHeight: document.getElementById('rowHeight'),
+        colSpacing: document.getElementById('colSpacing'),
+        margin: document.getElementById('margin'),
+        fillColor: document.getElementById('fillColor'),
+        zebraEffect: document.getElementById('zebraEffect'),
+        twoColumns: document.getElementById('twoColumns'),
+        fontFamily: document.getElementById('fontFamily'),
+        fontSize: document.getElementById('fontSize'),
+        labelOffset: document.getElementById('labelOffset'),
+        circleRadius: document.getElementById('circleRadius'),
+        questoesContainer: document.getElementById('questoesContainer'),
+        previewSvg: document.getElementById('previewSvg'),
+        gerarBtn: document.getElementById('gerarBtn'),
+        statusMsg: document.getElementById('statusMsg'),
+        downloadArea: document.getElementById('downloadArea')
+    };
+    
+    // Atualizar valores dos sliders
+    document.getElementById('rowHeight').oninput = () => document.getElementById('rhValue').innerText = document.getElementById('rowHeight').value;
+    document.getElementById('colSpacing').oninput = () => document.getElementById('csValue').innerText = document.getElementById('colSpacing').value;
+    document.getElementById('margin').oninput = () => document.getElementById('marginValue').innerText = document.getElementById('margin').value;
+    document.getElementById('labelOffset').oninput = () => document.getElementById('loValue').innerText = document.getElementById('labelOffset').value;
+    document.getElementById('fontSize').oninput = () => document.getElementById('fsValue').innerText = document.getElementById('fontSize').value;
+    document.getElementById('circleRadius').oninput = () => document.getElementById('crValue').innerText = document.getElementById('circleRadius').value;
+    
+    // Renderizar inputs das questões (AGORA COM CHECKBOXES)
+    function renderQuestoes() {
+        const qtd = parseInt(elementos.totalQuestoes.value);
+        const alternativas = document.querySelector('input[name="alternativas"]:checked').value;
+        const letras = ['A', 'B', 'C', 'D', 'E'].slice(0, parseInt(alternativas));
+        
+        let html = '';
+        for (let i = 0; i < qtd; i++) {
+            html += `<div class="questao-item">
+                        <label>Q${i+1}:</label>
+                        <div class="alternativas-checkbox">`;
+            
+            for (let letra of letras) {
+                html += `<label>
+                            <input type="checkbox" class="resp-checkbox" data-questao="${i}" value="${letra}"> ${letra}
+                         </label>`;
+            }
+            html += `</div></div>`;
+        }
+        elementos.questoesContainer.innerHTML = html;
+        atualizarPreview();
+        
+        // Adicionar event listeners para os checkboxes atualizarem o preview
+        document.querySelectorAll('.resp-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('change', atualizarPreview);
+        });
+    }
+    
+    // Coletar respostas (AGORA RETORNA ARRAY DE ARRAYS)
+    function coletarRespostas() {
+        const qtd = parseInt(elementos.totalQuestoes.value);
+        const respostas = [];
+        for (let i = 0; i < qtd; i++) {
+            const checkboxes = document.querySelectorAll(`.resp-checkbox[data-questao="${i}"]`);
+            const marcadas = Array.from(checkboxes)
+                .filter(cb => cb.checked)
+                .map(cb => cb.value);
+            respostas.push(marcadas);
+        }
+        return respostas;
+    }
+    
+    // Atualizar preview
+    async function atualizarPreview() {
+        const totalQuestoes = parseInt(elementos.totalQuestoes.value);
+        const alternativas = document.querySelector('input[name="alternativas"]:checked').value;
+        const titulo = elementos.titulo.value;
+        const rowHeight = parseInt(elementos.rowHeight.value);
+        const colSpacing = parseInt(elementos.colSpacing.value);
+        const margin = parseInt(elementos.margin.value);
+        const fillColor = elementos.fillColor.value;
+        const zebraEffect = elementos.zebraEffect.checked;
+        const twoColumns = elementos.twoColumns.checked;
+        const fontFamily = elementos.fontFamily.value;
+        const fontSize = parseInt(elementos.fontSize.value);
+        const labelOffset = parseInt(elementos.labelOffset.value);
+        const circleRadius = parseInt(elementos.circleRadius.value);
+        const respostas = coletarRespostas();
+        
+        const svg = gerador.gerarSVG(respostas, alternativas, titulo, rowHeight, colSpacing, 
+            margin, fillColor, zebraEffect, fontFamily, fontSize, labelOffset, 
+            totalQuestoes, circleRadius, false, twoColumns);
+        
+        elementos.previewSvg.innerHTML = svg;
+    }
+    
+    // Gerar tudo
+    async function gerarTudo() {
+        const exameId = elementos.exameId.value;
+        const totalQuestoes = parseInt(elementos.totalQuestoes.value);
+        const alternativas = document.querySelector('input[name="alternativas"]:checked').value;
+        const titulo = elementos.titulo.value;
+        const rowHeight = parseInt(elementos.rowHeight.value);
+        const colSpacing = parseInt(elementos.colSpacing.value);
+        const margin = parseInt(elementos.margin.value);
+        const fillColor = elementos.fillColor.value;
+        const zebraEffect = elementos.zebraEffect.checked;
+        const twoColumns = elementos.twoColumns.checked;
+        const fontFamily = elementos.fontFamily.value;
+        const fontSize = parseInt(elementos.fontSize.value);
+        const labelOffset = parseInt(elementos.labelOffset.value);
+        const circleRadius = parseInt(elementos.circleRadius.value);
+        const respostas = coletarRespostas();
+        
+        elementos.statusMsg.style.display = 'block';
+        elementos.statusMsg.innerHTML = '⏳ Gerando arquivos...';
+        
+        try {
+            await gerador.gerarTudo(exameId, totalQuestoes, alternativas, titulo, rowHeight, 
+                colSpacing, margin, fillColor, zebraEffect, twoColumns, fontFamily, 
+                fontSize, labelOffset, circleRadius, respostas);
+            
+            elementos.downloadArea.style.display = 'block';
+            elementos.statusMsg.innerHTML = '✅ Arquivos prontos para download!';
+            elementos.statusMsg.style.background = '#e8f5e9';
+            
+            // Atualizar preview com respostas preenchidas (já está atualizado)
+            setTimeout(() => {
+                elementos.statusMsg.style.display = 'none';
+            }, 3000);
+        } catch (error) {
+            elementos.statusMsg.innerHTML = '❌ Erro ao gerar: ' + error.message;
+            elementos.statusMsg.style.background = '#ffebee';
+            elementos.statusMsg.style.color = '#c62828';
+        }
+    }
+    
+    // Event Listeners
+    elementos.totalQuestoes.addEventListener('input', renderQuestoes);
+    document.querySelectorAll('input[name="alternativas"]').forEach(radio => {
+        radio.addEventListener('change', renderQuestoes);
+    });
+    
+    // Sliders e controles
+    const inputs = [elementos.rowHeight, elementos.colSpacing, elementos.margin, 
+                    elementos.fillColor, elementos.zebraEffect, elementos.twoColumns,
+                    elementos.fontFamily, elementos.fontSize, elementos.labelOffset,
+                    elementos.circleRadius, elementos.titulo];
+    
+    inputs.forEach(input => {
+        if (input) input.addEventListener('input', atualizarPreview);
+    });
+    
+    elementos.gerarBtn.addEventListener('click', gerarTudo);
+    
+    // Botões de download
+    document.getElementById('downloadSvgFill').addEventListener('click', () => {
+        gerador.downloadFile('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(gerador.currentFillSvg), `${gerador.prefix}_preenchido.svg`);
+    });
+    
+    document.getElementById('downloadSvgBlank').addEventListener('click', () => {
+        gerador.downloadFile('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(gerador.currentBlankSvg), `${gerador.prefix}_vazio.svg`);
+    });
+    
+    document.getElementById('downloadPngFill').addEventListener('click', async () => {
+        const dataUrl = await gerador.svgToImage(gerador.currentFillSvg, 'png');
+        gerador.downloadFile(dataUrl, `${gerador.prefix}_preenchido.png`);
+    });
+    
+    document.getElementById('downloadPngBlank').addEventListener('click', async () => {
+        const dataUrl = await gerador.svgToImage(gerador.currentBlankSvg, 'png');
+        gerador.downloadFile(dataUrl, `${gerador.prefix}_vazio.png`);
+    });
+    
+    document.getElementById('downloadJpgFill').addEventListener('click', async () => {
+        const dataUrl = await gerador.svgToImage(gerador.currentFillSvg, 'jpg');
+        gerador.downloadFile(dataUrl, `${gerador.prefix}_preenchido.jpg`);
+    });
+    
+    document.getElementById('downloadJpgBlank').addEventListener('click', async () => {
+        const dataUrl = await gerador.svgToImage(gerador.currentBlankSvg, 'jpg');
+        gerador.downloadFile(dataUrl, `${gerador.prefix}_vazio.jpg`);
+    });
+    
+    // Inicializar
+    renderQuestoes();
+</script>
+</body>
+</html>
